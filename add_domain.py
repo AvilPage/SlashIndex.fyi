@@ -305,20 +305,31 @@ Rules:
         return {}
 
 
+# Slash page name -> paths to probe; first hit counts, so about + about.html is one "about".
+SLASH_PAGE_PATHS = {
+    "about": ("about", "about.html"),
+    "now": ("now",),
+    "uses": ("uses",),
+    "contact": ("contact",),
+    "colophon": ("colophon",),
+}
+
+
 def get_slash_pages(domain: str) -> list[str]:
-    found = []
     with httpx.Client(headers={"User-Agent": USER_AGENT}, follow_redirects=True) as client:
-        for page in ["about", "about.html", "now", "uses", "contact", "colophon"]:
+        def is_200(path: str) -> bool:
             for scheme in ("https", "http"):
-                url = f"{scheme}://{domain}/{page}"
                 try:
-                    resp = client.head(url, timeout=8, follow_redirects=True)
-                    if resp.status_code == 200:
-                        found.append(page)
-                        break
+                    if client.head(f"{scheme}://{domain}/{path}", timeout=8).status_code == 200:
+                        return True
                 except Exception:
                     pass
-    return found
+            return False
+
+        # Sites that answer 200 for any path (soft 404) would match every page.
+        if is_200("slashindex-missing-page-check"):
+            return []
+        return [name for name, paths in SLASH_PAGE_PATHS.items() if any(is_200(path) for path in paths)]
 
 
 def create_pr(domain: str, info: dict, slash_pages: list[str], github_username: str | None) -> None:

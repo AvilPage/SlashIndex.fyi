@@ -44,7 +44,7 @@ def render(row, rows, submitted, favicon):
     e = escape
     location = ", ".join(v for v in (row["city"], row["state"], row["country"]) if v)
     pages = "".join(
-        f'<li><a href="https://{e(domain)}/{e(p)}">/{e(p)}</a></li>' for p in split(row["pages"])
+        f'<li><a href="https://{e(domain)}/{e(p)}">/{e(p)}</a></li>' for p in dict.fromkeys(split(row["pages"]))
     )
     topics = "".join(
         f'<a class="chip" href="index.html?q={e(t)}">{e(t)}</a>' for t in split(row["topics"])
