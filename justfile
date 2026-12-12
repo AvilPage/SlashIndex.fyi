@@ -1,0 +1,19 @@
+# gh and git push (via gh credential helper) act as Avil-Page in recipes
+export GH_TOKEN := `gh auth token --user Avil-Page`
+
+_default:
+    @just --list
+
+# Push master, then trigger GitHub Actions deploy (builds index.html, pushes to gh-pages)
+deploy:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [ "$(git branch --show-current)" = master ] || { echo "Not on master"; exit 1; }
+    git diff --quiet HEAD || { echo "Uncommitted changes to tracked files; commit first"; exit 1; }
+    git push origin master
+    gh workflow run deploy.yml --ref master
+
+# Build index.html locally (merged CSV goes to a temp file, index.csv untouched) and open it
+html:
+    ./build_html.sh "$(mktemp -d)/index.csv"
+    open index.html

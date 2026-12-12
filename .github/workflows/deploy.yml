@@ -9,6 +9,7 @@ on:
       - slashindex.csv
       - link-domains.js
       - description.html
+      - head.html
 
 permissions:
   contents: write
@@ -44,6 +45,12 @@ jobs:
                   r['score'] = str(score(r))
                   slash_rows[r['domain']] = r  # manual entries override
 
+          # Author equal to the domain is a scrape fallback, not a name.
+          for r in slash_rows.values():
+              if (r.get('author') or '').strip().lower() == r['domain'].lower():
+                  r['author'] = ''
+                  r['score'] = str(score(r))
+
           fields = ['domain', 'author', 'topics', 'pages', 'country', 'state', 'city', 'score']
           with open('index.csv', 'w', newline='') as f:
               writer = csv.DictWriter(f, fieldnames=fields, extrasaction='ignore')
@@ -53,10 +60,20 @@ jobs:
 
           uvx csvtotable \
             --overwrite \
-            --title "/Index" \
+            --title "SlashIndex" \
+            --export \
             --description-html "@description.html" \
             --js link-domains.js \
             index.csv index.html
+
+          # csvtotable has no <head> hook: inject meta/favicon after <title>.
+          python - <<'EOF'
+          from pathlib import Path
+          page = Path('index.html')
+          html = page.read_text()
+          assert '</title>' in html
+          page.write_text(html.replace('</title>', '</title>\n' + Path('head.html').read_text(), 1))
+          EOF
 
       - name: Publish to gh-pages
         run: |

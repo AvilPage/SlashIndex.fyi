@@ -4,16 +4,43 @@
 (function () {
   var style = document.createElement('style');
   style.textContent = [
-    '@media (min-width: 768px) {',
-    '  html, body { overflow-x: hidden; }',
-    '  .dataTables_wrapper { width: 100%; }',
-    '  table.dataTable { table-layout: fixed; width: 100% !important; }',
-    '  table.dataTable td, table.dataTable th { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
-    '  table.dataTable td:first-child { width: 25%; }',
-    '}',
-    'table.dataTable td a { color: var(--ct-accent); }',
+    'html, body { overflow-x: hidden; }',
+    '.dataTables_wrapper { width: 100%; }',
+    // DataTables sets px widths on scroll-head from content; clamp so mobile can't overflow.
+    'main.csvtotable { max-width: 100%; box-sizing: border-box; }',
+    'div.dt-scroll-headInner, div.dt-scroll-headInner table { width: 100% !important; }',
+    'table.dataTable { table-layout: fixed; width: 100% !important; }',
+    'table.dataTable td, table.dataTable th { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+    'table.dataTable td:first-child { width: 25%; }',
+    '@media (max-width: 767px) { table.dataTable td:first-child { width: 40%; } }',
+    'table.dataTable td a { color: var(--ct-accent); text-decoration: none; }',
+    'table.dataTable td a:hover { text-decoration: underline; }',
     '.csvtotable-title-link { color: var(--ct-accent); text-decoration: none; }',
     '.csvtotable-title-link:hover { text-decoration: underline; }',
+    '.si-navbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 3.25rem; background: var(--ct-paper); border-bottom: 1px solid var(--ct-rule); box-shadow: 0 1px 4px rgba(0,0,0,.06); }',
+    '.si-navbar .csvtotable-title { margin: 0; font-size: 1.2rem; line-height: 1; letter-spacing: -.01em; }',
+    '.si-navbar .si-actions { gap: 1.75rem; }',
+    '.si-navbar .si-actions a { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; text-decoration: none; color: var(--ct-ink); opacity: .8; }',
+    '.si-navbar .si-actions a:hover { opacity: 1; color: var(--ct-accent); }',
+    '.si-navbar .si-actions a.si-btn { color: var(--ct-accent); opacity: 1; font-weight: 600; }',
+    '.si-tagline { margin: 0 0 .75rem; }',
+    // Pages filter: match the other tfoot filter inputs; menu overlays instead of growing the row.
+    '.si-pages-filter { display: block; position: relative; width: 100%; max-width: 20rem; }',
+    '.si-pages-filter summary { list-style: none; cursor: pointer; background: var(--ct-hover); color: var(--ct-muted); font-size: var(--ct-text-xs); border: 1px solid transparent; border-radius: 5px; padding: .28rem .35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+    '.si-pages-filter summary::-webkit-details-marker { display: none; }',
+    '.si-pages-filter summary::after { content: "\\25BE"; float: right; }',
+    '.si-pages-filter summary:hover { border-color: var(--ct-rule-strong); }',
+    '.si-pages-filter.si-active summary { color: inherit; }',
+    '.si-pages-filter > div { position: absolute; z-index: 20; left: 0; min-width: 100%; box-sizing: border-box; background: var(--ct-paper) !important; font-size: var(--ct-text-xs); }',
+    '.si-actions { display: flex; align-items: center; }',
+    // Pages dropdown must escape the filter cell and scroll-foot clipping.
+    'div.dt-scroll-foot, div.dt-scroll-foot th { overflow: visible !important; }',
+    'div.dt-container table.dataTable tfoot .si-pages-filter input { width: auto; margin: 0; padding: 0; }',
+    'main.csvtotable { padding-top: 1rem; }',
+    // Admin-ish controls: theme follows OS, row count shown in tagline instead.
+    '#csvtotable-theme, .dt-info { display: none !important; }',
+    '.si-footer { margin: 2rem 0 1rem; font-size: .875rem; opacity: .75; }',
+    '.si-footer a { color: inherit; }',
     'div.dts div.dt-scroll-body table { background-color: var(--ct-paper); }',
     'div.dt-container { background: var(--ct-paper); }',
     'table.dataTable tbody td { color: var(--ct-ink); }'
@@ -30,6 +57,16 @@
     link.className = "csvtotable-title-link";
     title.textContent = "";
     title.appendChild(link);
+    // Full-width navbar above <main>: brand left, actions (from description.html) right.
+    var nav = document.createElement("div");
+    nav.className = "si-navbar";
+    var main = title.closest("main") || document.body.firstElementChild;
+    document.body.insertBefore(nav, main);
+    nav.appendChild(title);
+    var actions = document.querySelector(".si-actions");
+    if (actions) nav.appendChild(actions);
+    // Align bar content with the page content edges.
+    nav.style.paddingInline = getComputedStyle(main).paddingLeft;
   }
 })();
 
@@ -54,6 +91,36 @@
 
   table.on("draw", linkifyDomains);
   linkifyDomains();
+
+  // Live blog count in the tagline (follows search/filters).
+  var countEl = document.getElementById("si-count");
+  function updateCount() {
+    if (countEl) countEl.textContent = table.page.info().recordsDisplay.toLocaleString();
+  }
+  table.on("draw", updateCount);
+  updateCount();
+
+  // Full text on hover for ellipsis-truncated cells; set lazily, not for all 55k rows.
+  table.table().container().addEventListener("mouseover", function (e) {
+    var td = e.target.closest && e.target.closest("td");
+    if (td && !td.title) td.title = td.textContent.trim();
+  });
+
+  // Mobile: show domain, author, topics only.
+  if (window.matchMedia("(max-width: 767px)").matches) {
+    table.columns().every(function (idx) {
+      if (idx > 2) this.visible(false);
+    });
+  }
+
+  var footer = document.createElement("footer");
+  footer.className = "si-footer";
+  footer.innerHTML =
+    'A <a href="https://slashpages.net">slash page</a> is a page at a common path like /now, /about or /uses. ' +
+    'Sites are gathered from public blog lists and enriched automatically; data may be imperfect. ' +
+    '<a href="https://github.com/AvilPage/SlashIndex.fyi/issues">Report an issue</a>.';
+  var main = document.querySelector("main.csvtotable") || document.body;
+  main.appendChild(footer);
 
   // --- "slashes" column filter -------------------------------------------
   // The "slashes" column holds a comma-separated list of slash pages found
@@ -107,6 +174,7 @@
     panels.forEach(function (panel) {
       var count = selected.length;
       panel.summary.textContent = count ? "pages: " + selected.join(", ") : "Filter pages";
+      panel.summary.parentNode.classList.toggle("si-active", count > 0);
       panel.checkboxes.forEach(function (cb) {
         cb.checked = selected.indexOf(cb.value) !== -1;
       });
@@ -134,10 +202,9 @@
   builtinFilters.forEach(function (el) {
 
     var details = document.createElement("details");
-    details.style.display = "inline-block";
+    details.className = "si-pages-filter";
     var summary = document.createElement("summary");
     summary.textContent = "Filter pages";
-    summary.style.cursor = "pointer";
     details.appendChild(summary);
 
     var menu = document.createElement("div");
