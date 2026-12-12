@@ -37,7 +37,7 @@ slashindex build
 
 slashindex add https://avilpage.com 
 ```
-slashindex reprocess
-slashindex reprocess --partial
-slashindex reprocess --column topics
+slashindex process
+slashindex process --partial
+slashindex process --column topics
 ```

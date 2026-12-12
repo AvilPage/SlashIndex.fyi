@@ -5,6 +5,7 @@ https://daverupert.com/rss-club/feeds.xml
 https://github.com/outcoldman/hackernews-personal-blogs/raw/master/list.opml
 https://github.com/outcoldman/hackernews-personal-blogs/raw/master/listx.opml
 https://hnpwd.github.io/hnpwd.opml
+https://hotlinewebring.club/
 https://indieblog.page/export
 https://minifeed.net/blogs/opml.xml
 https://nownownow.com/nownownow.txt
@@ -28,3 +29,4 @@ https://static.quest/members/
 https://text.blogosphere.app/blogs
 https://text.blogosphere.app/blogs-{2..13}
 https://web.archive.org/web/20230610101816/https://www.indianbloggers.org/
+https://xn--sr8hvo.ws/directory
