@@ -1,11 +1,12 @@
-# gh and git push (via gh credential helper) act as Avil-Page in recipes
-export GH_TOKEN := `gh auth token --user Avil-Page`
-
 _default:
     @just --list
 
+# Make Avil-Page the active gh account (git push uses it via the gh credential helper)
+switch:
+    gh auth switch --hostname github.com --user Avil-Page
+
 # Push master, then trigger GitHub Actions deploy (builds index.html, pushes to gh-pages)
-deploy:
+deploy: switch
     #!/usr/bin/env bash
     set -euo pipefail
     [ "$(git branch --show-current)" = master ] || { echo "Not on master"; exit 1; }
