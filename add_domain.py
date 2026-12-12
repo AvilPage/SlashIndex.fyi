@@ -3,7 +3,7 @@
 add_domain.py <domain> [--llm] [--llm-url URL] [--llm-model MODEL]
 
 Scrapes the domain, extracts author/location/github via heuristics (default)
-or an LLM (pass --llm), then opens a PR to add a row to index.csv.
+or an LLM (pass --llm), then opens a PR to add a row to slashindex.csv.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from bs4 import BeautifulSoup
 SLASH_PAGES = ["", "about", "about.html", "now", "uses", "contact"]
 USER_AGENT = "SlashIndex-Bot/1.0 (+https://slashindex.fyi)"
 REPO = "AvilPage/SlashIndex.fyi"
-INDEX_CSV = Path(__file__).parent / "index.csv"
+INDEX_CSV = Path(__file__).parent / "slashindex.csv"
 
 GITHUB_SKIP = {"features", "topics", "trending", "marketplace", "explore", "sponsors", "orgs", "organizations"}
 
@@ -351,7 +351,7 @@ def create_pr(domain: str, info: dict, slash_pages: list[str], github_username: 
     commit_email = os.environ.get("GIT_COMMITTER_EMAIL", "bot@slashindex.fyi")
     gh_user = os.environ.get("GH_USER", "")
 
-    subprocess.run(["git", "add", "index.csv"], check=True)
+    subprocess.run(["git", "add", "slashindex.csv"], check=True)
     commit_env = {**os.environ, "GIT_COMMITTER_NAME": commit_name, "GIT_COMMITTER_EMAIL": commit_email}
     subprocess.run([
         "git", "commit",
@@ -458,7 +458,7 @@ def main() -> None:
 
     existing = [l for l in INDEX_CSV.read_text().splitlines() if l.startswith(domain + ",")]
     if existing:
-        print(f"ERROR: {domain} already in index.csv. Skipping.")
+        print(f"ERROR: {domain} already in slashindex.csv. Skipping.")
         sys.exit(0)
 
     print(f"Scraping {domain}...")
