@@ -37,18 +37,21 @@ with open(sys.argv[1], 'w', newline='') as f:
     writer.writerows(slash_rows.values())
 EOF
 
+mkdir -p _site
+python3 build_pages.py "$merged" _site
+
 uvx csvtotable \
   --overwrite \
   --title "SlashIndex" \
   --export \
   --description-html "@description.html" \
   --js link-domains.js \
-  "$merged" index.html
+  "$merged" _site/index.html
 
 # csvtotable has no <head> hook: inject meta/favicon after <title>.
 python3 - <<'EOF'
 from pathlib import Path
-page = Path('index.html')
+page = Path('_site/index.html')
 html = page.read_text()
 assert '</title>' in html
 page.write_text(html.replace('</title>', '</title>\n' + Path('head.html').read_text(), 1))

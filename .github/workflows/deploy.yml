@@ -10,6 +10,7 @@ on:
       - link-domains.js
       - description.html
       - head.html
+      - build_pages.py
 
 permissions:
   contents: write
@@ -79,6 +80,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/site"
           cp index.html CNAME "$RUNNER_TEMP/site/"
+          python3 build_pages.py index.csv "$RUNNER_TEMP/site"
           cd "$RUNNER_TEMP/site"
           git init -q -b gh-pages
           git config user.name "github-actions[bot]"

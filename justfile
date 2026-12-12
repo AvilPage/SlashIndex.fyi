@@ -13,7 +13,7 @@ deploy:
     git push origin master
     gh workflow run deploy.yml --ref master
 
-# Build index.html locally (merged CSV goes to a temp file, index.csv untouched) and open it
+# Build site into _site/ locally (merged CSV goes to a temp file, index.csv untouched) and open it
 html:
     ./build_html.sh "$(mktemp -d)/index.csv"
-    open index.html
+    open _site/index.html
