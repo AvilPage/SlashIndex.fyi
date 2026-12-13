@@ -10,6 +10,8 @@ on:
       - link-domains.js
       - description.html
       - head.html
+      - nav.html
+      - inject_html.py
       - build_pages.py
       - site_csv.py
 
@@ -71,14 +73,7 @@ jobs:
             --js link-domains.js \
             "$RUNNER_TEMP/index.csv" index.html
 
-          # csvtotable has no <head> hook: inject meta/favicon after <title>.
-          python - <<'EOF'
-          from pathlib import Path
-          page = Path('index.html')
-          html = page.read_text()
-          assert '</title>' in html
-          page.write_text(html.replace('</title>', '</title>\n' + Path('head.html').read_text(), 1))
-          EOF
+          python3 inject_html.py index.html
 
       - name: Publish to gh-pages
         run: |

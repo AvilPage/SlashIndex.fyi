@@ -15,21 +15,12 @@
     '@media (max-width: 767px) { table.dataTable td:first-child { width: 40%; } }',
     'table.dataTable td a { color: var(--ct-accent); text-decoration: none; }',
     'table.dataTable td a:hover { text-decoration: underline; }',
-    '.csvtotable-title-link { display: inline-flex; align-items: center; gap: .5rem; color: var(--ct-accent); text-decoration: none; }',
-    '.si-logo { width: 22px; height: 22px; flex: none; }',
     'table.dataTable td a.si-profile { display: inline-flex; vertical-align: -1px; margin-right: .35rem; color: var(--ct-muted); }',
     'table.dataTable td a.si-profile:hover { color: var(--ct-accent); }',
     'table.dataTable tbody tr.si-has-profile { cursor: pointer; }',
     // Faint dash for missing values (pseudo-element: not searchable, not copied).
     'table.dataTable tbody td:empty::after { content: "\\2014"; color: var(--ct-muted); opacity: .5; }',
     'table.dataTable tbody tr.si-has-profile:hover > td { background: var(--ct-hover); }',
-    '.csvtotable-title-link:hover { text-decoration: underline; }',
-    '.si-navbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 3.25rem; background: var(--ct-paper); border-bottom: 1px solid var(--ct-rule); box-shadow: 0 1px 4px rgba(0,0,0,.06); }',
-    '.si-navbar .csvtotable-title { margin: 0; font-size: 1.2rem; line-height: 1; letter-spacing: -.01em; }',
-    '.si-navbar .si-actions { gap: 1.75rem; }',
-    '.si-navbar .si-actions a { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; text-decoration: none; color: var(--ct-ink); opacity: .8; }',
-    '.si-navbar .si-actions a:hover { opacity: 1; color: var(--ct-accent); }',
-    '.si-navbar .si-actions a.si-btn { color: var(--ct-accent); opacity: 1; font-weight: 600; }',
     '.si-tagline { margin: 0 0 .75rem; }',
     // Pages filter: match the other tfoot filter inputs; menu overlays instead of growing the row.
     '.si-pages-filter { display: block; position: relative; width: 100%; max-width: 20rem; }',
@@ -39,13 +30,10 @@
     '.si-pages-filter summary:hover { border-color: var(--ct-rule-strong); }',
     '.si-pages-filter.si-active summary { color: inherit; }',
     '.si-pages-filter > div { position: absolute; z-index: 20; left: 0; min-width: 100%; box-sizing: border-box; background: var(--ct-paper) !important; font-size: var(--ct-text-xs); }',
-    '.si-actions { display: flex; align-items: center; }',
     // Pages dropdown must escape the filter cell and scroll-foot clipping.
     'div.dt-scroll-foot, div.dt-scroll-foot th { overflow: visible !important; }',
     'div.dt-container table.dataTable tfoot .si-pages-filter input { width: auto; margin: 0; padding: 0; }',
-    'main.csvtotable { padding-top: 1rem; }',
     // Admin-ish controls: theme follows OS, row count shown in tagline instead.
-    '#csvtotable-theme, .dt-info { display: none !important; }',
     '.si-footer { margin: 2rem 0 1rem; font-size: .875rem; opacity: .75; }',
     '.si-footer a { color: inherit; }',
     'div.dts div.dt-scroll-body table { background-color: var(--ct-paper); }',
@@ -53,37 +41,6 @@
     'table.dataTable tbody td { color: var(--ct-ink); }'
   ].join('\n');
   document.head.appendChild(style);
-})();
-
-(function () {
-  var title = document.getElementById("csvtotable-title");
-  if (title) {
-    var link = document.createElement("a");
-    link.href = "/";
-    link.textContent = title.textContent;
-    link.className = "csvtotable-title-link";
-    title.textContent = "";
-    title.appendChild(link);
-    // Logo = the favicon from head.html, so the two never drift apart.
-    var icon = document.querySelector('link[rel="icon"]');
-    if (icon) {
-      var logo = document.createElement("img");
-      logo.src = icon.href;
-      logo.alt = "";
-      logo.className = "si-logo";
-      link.prepend(logo);
-    }
-    // Full-width navbar above <main>: brand left, actions (from description.html) right.
-    var nav = document.createElement("div");
-    nav.className = "si-navbar";
-    var main = title.closest("main") || document.body.firstElementChild;
-    document.body.insertBefore(nav, main);
-    nav.appendChild(title);
-    var actions = document.querySelector(".si-actions");
-    if (actions) nav.appendChild(actions);
-    // Align bar content with the page content edges.
-    nav.style.paddingInline = getComputedStyle(main).paddingLeft;
-  }
 })();
 
 (function () {

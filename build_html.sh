@@ -51,11 +51,4 @@ uvx csvtotable \
   --js link-domains.js \
   "$view" _site/index.html
 
-# csvtotable has no <head> hook: inject meta/favicon after <title>.
-python3 - <<'EOF'
-from pathlib import Path
-page = Path('_site/index.html')
-html = page.read_text()
-assert '</title>' in html
-page.write_text(html.replace('</title>', '</title>\n' + Path('head.html').read_text(), 1))
-EOF
+python3 inject_html.py _site/index.html
