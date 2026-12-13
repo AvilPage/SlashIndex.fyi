@@ -11,6 +11,8 @@ deploy: switch
     set -euo pipefail
     [ "$(git branch --show-current)" = master ] || { echo "Not on master"; exit 1; }
     git diff --quiet HEAD || { echo "Uncommitted changes to tracked files; commit first"; exit 1; }
+    # CI commits the merged index.csv back to master after each deploy; pick it up first.
+    git pull --rebase origin master
     git push origin master
     gh workflow run deploy.yml --ref master
 
