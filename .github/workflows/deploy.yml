@@ -11,6 +11,7 @@ on:
       - description.html
       - head.html
       - build_pages.py
+      - site_csv.py
 
 permissions:
   contents: write
@@ -59,13 +60,16 @@ jobs:
               writer.writerows(slash_rows.values())
           EOF
 
+          # Site shows one location column; index.csv keeps country/state/city.
+          python3 site_csv.py index.csv "$RUNNER_TEMP/index.csv"
+
           uvx csvtotable \
             --overwrite \
             --title "SlashIndex" \
             --export \
             --description-html "@description.html" \
             --js link-domains.js \
-            index.csv index.html
+            "$RUNNER_TEMP/index.csv" index.html
 
           # csvtotable has no <head> hook: inject meta/favicon after <title>.
           python - <<'EOF'

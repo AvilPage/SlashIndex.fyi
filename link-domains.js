@@ -19,6 +19,10 @@
     '.si-logo { width: 22px; height: 22px; flex: none; }',
     'table.dataTable td a.si-profile { display: inline-flex; vertical-align: -1px; margin-right: .35rem; color: var(--ct-muted); }',
     'table.dataTable td a.si-profile:hover { color: var(--ct-accent); }',
+    'table.dataTable tbody tr.si-has-profile { cursor: pointer; }',
+    // Faint dash for missing values (pseudo-element: not searchable, not copied).
+    'table.dataTable tbody td:empty::after { content: "\\2014"; color: var(--ct-muted); opacity: .5; }',
+    'table.dataTable tbody tr.si-has-profile:hover > td { background: var(--ct-hover); }',
     '.csvtotable-title-link:hover { text-decoration: underline; }',
     '.si-navbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 3.25rem; background: var(--ct-paper); border-bottom: 1px solid var(--ct-rule); box-shadow: 0 1px 4px rgba(0,0,0,.06); }',
     '.si-navbar .csvtotable-title { margin: 0; font-size: 1.2rem; line-height: 1; letter-spacing: -.01em; }',
@@ -86,10 +90,12 @@
   var table = CsvToTable.table;
 
   var profiles = new Set();
+  var profileOrder = function () {};
   var PROFILE_ICON = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 1c-3 0-5.5 1.6-5.5 4v1h11v-1c0-2.4-2.5-4-5.5-4Z"/></svg>';
 
   function addProfileLink(cell, domain) {
     if (!profiles.has(domain) || cell.querySelector(".si-profile")) return;
+    cell.parentNode.classList.add("si-has-profile");
     var p = document.createElement("a");
     p.className = "si-profile";
     p.href = domain + ".html";
@@ -117,11 +123,21 @@
     });
   }
 
+  // Click anywhere on a profile row opens its profile, except links, text selection.
+  table.table().container().addEventListener("click", function (e) {
+    var tr = e.target.closest("tbody tr.si-has-profile");
+    if (!tr || e.target.closest("a") || String(window.getSelection())) return;
+    var href = tr.querySelector("a.si-profile").href;
+    if (e.metaKey || e.ctrlKey) window.open(href, "_blank", "noopener");
+    else window.location.href = href;
+  });
+
   // Profile pages for user-submitted blogs (written by build_pages.py).
   var profileScript = document.createElement("script");
   profileScript.src = "profiles.js";
   profileScript.onload = function () {
     profiles = new Set(window.SI_PROFILES || []);
+    profileOrder();
     linkifyDomains();
   };
   document.head.appendChild(profileScript);
@@ -225,9 +241,10 @@
     applyFilter();
   }
 
-  // Hide all selects at the pages column index (tfoot has two)
+  // Hide the built-in filter at the pages column index (tfoot has two).
+  // csvtotable renders a select or a text input depending on version.
   var filterCell = null;
-  table.table().container().querySelectorAll("tfoot select").forEach(function (sel) {
+  table.table().container().querySelectorAll("tfoot select, tfoot input").forEach(function (sel) {
     var cell = sel.closest("td, th");
     if (cell && cell.cellIndex === slashesColIdx) {
       sel.style.display = "none";
@@ -318,8 +335,9 @@
     table.column(scoreIdx).visible(false);
   }
 
-  // Shuffle rows: group by score (desc), shuffle within each group
-  (function () {
+  // Order rows: profiles first, then score (desc); shuffle within each group.
+  // Re-run once profiles.js loads, since profile domains arrive async.
+  function orderRows() {
     var rows = table.rows().data().toArray();
 
     function shuffle(arr) {
@@ -339,6 +357,7 @@
     var groups = {};
     rows.forEach(function(row) {
       var s = parseInt(row[scoreIdx], 10) || 0;
+      if (profiles.has(String(row[0]).trim())) s += 1000;
       if (!groups[s]) groups[s] = [];
       groups[s].push(row);
     });
@@ -352,5 +371,7 @@
     });
 
     table.clear().rows.add(result).draw();
-  })();
+  }
+  orderRows();
+  profileOrder = orderRows;
 })();

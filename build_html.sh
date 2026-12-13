@@ -40,13 +40,16 @@ EOF
 mkdir -p _site
 python3 build_pages.py "$merged" _site
 
+view="$(mktemp -d)/index.csv"
+python3 site_csv.py "$merged" "$view"
+
 uvx csvtotable \
   --overwrite \
   --title "SlashIndex" \
   --export \
   --description-html "@description.html" \
   --js link-domains.js \
-  "$merged" _site/index.html
+  "$view" _site/index.html
 
 # csvtotable has no <head> hook: inject meta/favicon after <title>.
 python3 - <<'EOF'
